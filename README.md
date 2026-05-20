@@ -1,4 +1,4 @@
-# 🤖 g1-energy
+# 🔋 Energy Characterization of Unitree G1 Arm Motions via ROS 2
 
 Energy consumption analysis and ROS 2-based BMS monitoring for the Unitree G1 EDU humanoid robot.
 
