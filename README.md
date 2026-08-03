@@ -180,11 +180,6 @@ The monitoring framework computes the following descriptive statistics:
 * maximum;
 * arithmetic mean;
 * standard deviation;
-* 5th percentile;
-* 25th percentile;
-* median or 50th percentile;
-* 75th percentile;
-* 95th percentile.
 
 The framework also estimates the electrical energy consumed during each experimental session using the mean sample-level power and the total acquisition duration.
 
