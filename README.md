@@ -26,7 +26,6 @@ The repository includes:
 * 🦾 Unitree G1 EDU arm-motion experiments
 * ⚡ Instantaneous power calculation
 * 🔌 Session-energy estimation
-* 📈 Percentile-based descriptive analysis
 * 🌡️ Battery temperature and SOC monitoring
 * 🧠 Support for robotic workload and energy benchmarking
 
