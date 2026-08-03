@@ -1,23 +1,22 @@
 # 🔋 Energy Characterization of Unitree G1 Arm Motions via ROS 2
 
-Energy consumption analysis and ROS 2-based BMS monitoring for the Unitree G1 EDU humanoid robot.
+ROS 2-based Battery Management System monitoring and energy-consumption analysis for the Unitree G1 EDU humanoid robot.
 
 ---
 
 ## Overview
 
-This repository contains the experimental framework developed to monitor, record, and analyze electrical energy consumption in the Unitree G1 EDU humanoid robot using ROS 2.
+This repository contains the experimental framework developed to monitor, record, and analyze the electrical energy consumption of the Unitree G1 EDU humanoid robot using ROS 2.
 
-The system acquires real-time Battery Management System (BMS) telemetry directly from the robot through ROS 2 topic subscription, enabling statistical and energetic analysis during humanoid motion execution.
+The system acquires real-time Battery Management System (BMS) telemetry directly from the robot through ROS 2 topic subscription. The acquired measurements can be processed to obtain descriptive statistics, instantaneous power, and estimated energy consumption during humanoid motion experiments.
 
-The project was designed to support research involving:
+The repository includes:
 
-* humanoid robotics;
-* energy-aware control;
-* embedded systems;
-* ROS 2 middleware;
-* experimental benchmarking;
-* AI and robotic workload analysis.
+* the ROS 2 node used for BMS telemetry acquisition and processing;
+* the controller used to execute the arm-motion experiments;
+* statistical summaries generated during the experimental sessions reported in the associated study.
+
+The original sample-level CSV files generated during the reported experiments are not included in this repository.
 
 ---
 
@@ -25,12 +24,12 @@ The project was designed to support research involving:
 
 * 🔋 Real-time BMS monitoring
 * 📡 ROS 2 DDS communication
-* 📊 Statistical analysis of electrical variables
-* 📄 CSV-based data logging
-* 🦾 Humanoid arm motion experiments
-* ⚡ Energy consumption estimation
-* 📈 Percentile-based analysis
-* 🧠 Support for AI workload benchmarking
+* 📊 Descriptive statistical analysis of electrical variables
+* 📄 CSV generation during new experimental acquisitions
+* 🦾 Unitree G1 EDU arm-motion experiments
+* ⚡ Instantaneous power and session-energy estimation
+* 📈 Percentile-based descriptive analysis
+* 🌡️ Battery temperature and SOC monitoring
 
 ---
 
@@ -38,7 +37,7 @@ The project was designed to support research involving:
 
 ### Robot
 
-* Unitree G1 EDU Humanoid Robot
+* Unitree G1 EDU humanoid robot
 
 ### Embedded System
 
@@ -46,7 +45,7 @@ The project was designed to support research involving:
 
 ### Communication
 
-* Ethernet local network
+* Local Ethernet network
 * ROS 2 DDS middleware
 
 ---
@@ -65,7 +64,7 @@ The project was designed to support research involving:
 
 * Python 3.12
 
-### Unitree SDK
+### Unitree Interfaces
 
 * `arm_sdk`
 * `unitree_hg.msg.BmsState`
@@ -74,27 +73,31 @@ The project was designed to support research involving:
 
 ## ROS 2 Communication Architecture
 
-The monitoring system subscribes to the ROS 2 topic:
+The monitoring system subscribes to the following ROS 2 topic:
 
 ```bash
 /lf/bmsstate
 ```
 
-which publishes:
+The topic provides BMS telemetry including:
 
-* cell voltages;
-* current;
-* battery SOC;
-* SOH;
-* internal temperatures.
+* pack-level bus voltage;
+* battery current;
+* State of Charge (SOC);
+* State of Health (SOH);
+* individual cell voltages;
+* internal battery temperatures.
 
 The custom ROS 2 node `G1BMSMonitor` performs:
 
-1. Real-time acquisition
-2. Power computation
-3. Statistical processing
-4. CSV logging
-5. Energy estimation
+1. real-time telemetry acquisition;
+2. bus-voltage and current processing;
+3. instantaneous power computation;
+4. descriptive statistical analysis;
+5. CSV generation during new acquisitions;
+6. session-energy estimation.
+
+The BMS reports discharge current using a negative sign convention. Power is calculated using the discharge-current magnitude.
 
 ---
 
@@ -102,119 +105,160 @@ The custom ROS 2 node `G1BMSMonitor` performs:
 
 ```text
 .
-├── scripts/                # Monitoring and analysis scripts
-├── data/                   # Experimental CSV datasets
-├── figures/                # Plots and diagrams
-├── results/                # Processed experimental results
-├── videos/                 # Motion demonstrations
-└── README.md
+├── BMS_Monitor.py                       # BMS acquisition and processing node
+├── G1_EDU_code.py                       # Unitree G1 EDU arm-motion controller
+├── experimental_statistical_summary.txt # Statistical summaries of the reported sessions
+└── README.md                            # Project documentation
 ```
+
+The repository does not contain the original sample-level CSV files used in the reported experimental sessions.
 
 ---
 
 ## Experimental Methodology
 
-The experiments were conducted with the robot in a static standing posture while upper-limb motion trajectories were executed using the Unitree `arm_sdk`.
+The experiments were conducted with the Unitree G1 EDU in a static standing posture. The lower limbs remained under the native balance controller, while controlled upper-limb movements were executed using the Unitree `arm_sdk`.
 
-The monitoring node collected approximately:
+Six experimental conditions were evaluated:
 
-* 20 Hz sampling rate
-* 1,000 samples per condition
+* static baseline;
+* 2 s duration parameter;
+* 3 s duration parameter;
+* 4 s duration parameter;
+* 5 s duration parameter;
+* 6 s duration parameter.
 
-The following variables were monitored:
+For each condition, the monitoring system collected approximately:
 
-* Voltage (V)
-* Current (A)
-* Power (W)
-* State of Charge (SOC)
-* State of Health (SOH)
-* Temperature (°C)
+* 20 Hz sampling rate;
+* 1,000 consecutive BMS samples;
+* 49.4 seconds of acquisition.
+
+The monitored variables included:
+
+* bus voltage (V);
+* battery current (A);
+* instantaneous power (W);
+* State of Charge (%);
+* State of Health;
+* internal battery temperatures (°C).
+
+Because the complete motion-cycle duration was defined as seven times the selected duration parameter, the fixed acquisition windows contained different numbers and fractions of motion cycles.
 
 ---
 
 ## Statistical Analysis
 
-The framework computes:
+The monitoring framework computes the following descriptive statistics:
 
-* minimum
-* maximum
-* mean
-* standard deviation
-* percentiles:
+* minimum;
+* maximum;
+* arithmetic mean;
+* standard deviation;
+* 5th percentile;
+* 25th percentile;
+* median or 50th percentile;
+* 75th percentile;
+* 95th percentile.
 
-  * P5
-  * P25
-  * P50
-  * P75
-  * P95
+Session energy is estimated from the mean sample-level electrical power and the total acquisition duration.
 
-Energy estimation is performed using average power over acquisition time.
-
----
-
-## Example Applications
-
-* Energy benchmarking for humanoid robots
-* AI inference energy analysis
-* Motion efficiency evaluation
-* ROS 2 telemetry acquisition
-* Embedded robotics experimentation
-* Battery-aware robotic control
-
----
-
-## Example Output
+The statistical results generated during the reported experiments are available in:
 
 ```text
-📊 BMS SUMMARY
-
-Voltage Mean      : 46.53 V
-Current Mean      : 2.01 A
-Power Mean        : 93.57 W
-Energy Consumption: 12.84 Wh
-Sampling Rate     : 20.2 Hz
+experimental_statistical_summary.txt
 ```
+
+This file contains session-level statistical summaries and does not contain the original 1,000 individual samples collected for each condition.
+
+---
+
+## Data Availability
+
+The source code used for BMS telemetry acquisition, CSV generation, statistical processing, and arm-motion control is publicly available in this repository.
+
+The repository also provides the statistical summaries generated during the experimental sessions reported in the associated study.
+
+The original sample-level CSV files are not available. Consequently, the original time series cannot be independently reanalyzed from this repository. Nevertheless, the provided code can be used to reproduce the acquisition and processing procedures in new experiments with the Unitree G1 EDU platform.
+
+The statistical-summary file should therefore be cited and described as processed experimental results, not as a raw dataset.
+
+---
+
+## Experimental Results
+
+The available statistical summary contains results for the baseline and five arm-motion conditions. For each condition, it reports:
+
+* acquisition duration;
+* number of samples;
+* voltage statistics;
+* current statistics;
+* power statistics;
+* SOC statistics;
+* battery-temperature statistics;
+* estimated energy consumption;
+* SOC variation during the session.
+
+Example:
+
+```text
+BMS STATISTICAL SUMMARY
+
+Total duration   : 49.4 s
+Samples          : 1000
+Mean voltage     : 52.20 V
+Mean current     : -2.47 A
+Mean power       : 129.13 W
+Estimated energy : 6376.0 J (1.771 Wh)
+```
+
+The negative current value indicates battery discharge according to the BMS sign convention.
 
 ---
 
 ## Video Demonstration
 
-Experimental motion example:
+An example of the experimental arm motion is available at:
 
-🎥 [https://www.youtube.com/shorts/nsSOlOcFbzA](https://www.youtube.com/shorts/nsSOlOcFbzA)
+[Unitree G1 EDU arm-motion demonstration](https://www.youtube.com/shorts/nsSOlOcFbzA)
 
 ---
 
-## Source Code
+## Reproducibility
 
-GitHub repository:
+The repository supports the reproduction of:
 
-[g1-energy Repository](https://github.com/vitor-souza-ime/g1-energy/tree/main?utm_source=chatgpt.com)
+* the ROS 2 BMS acquisition procedure;
+* CSV generation in new experimental sessions;
+* descriptive statistical processing;
+* instantaneous power calculation;
+* session-energy estimation;
+* the arm-motion control procedure.
+
+The exact numerical results of the original sessions cannot be fully reproduced without the original sample-level CSV files.
 
 ---
 
 ## Citation
 
-If you use this repository in academic work, please cite:
+When using this repository in academic work, please cite:
 
 ```bibtex
 @misc{souza2026g1energy,
-  title={g1-energy: ROS2-Based Energy Monitoring for the Unitree G1 EDU Humanoid Robot},
-  author={Vitor Amadeu Souza},
-  year={2026},
-  howpublished={GitHub repository}
+  title        = {g1-energy: ROS 2-Based Energy Monitoring for the Unitree G1 EDU Humanoid Robot},
+  author       = {Souza, Vitor Amadeu},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/vitor-souza-ime/g1-energy}
 }
 ```
 
 ---
 
-## License
-
-This project is released under the MIT License.
-
----
-
 ## Author
 
-Vitor Amadeu Souza
-vitor.souza@ime.eb.br
+**Vitor Amadeu Souza**
+
+Military Institute of Engineering
+Rio de Janeiro, Brazil
+Email: [vitor.souza@ime.eb.br](mailto:vitor.souza@ime.eb.br)
